@@ -1,10 +1,23 @@
 snapshots:
   - name: dim_bookings
+    description: Snapshot history for booking date and status changes. It is not currently joined into the fact model.
     relation: ref('bookings')
     config:
       database: AIRBNB
       schema: gold
       unique_key: BOOKING_ID
-      strategy: timestamp
-      updated_at: CREATED_AT
+      strategy: check
+      check_cols:
+        - BOOKING_DATE
+        - BOOKING_STATUS
       dbt_valid_to_current: "to_date('9999-12-31')"
+    columns:
+      - name: DBT_SCD_ID
+        description: dbt-generated surrogate identifier for a booking snapshot version.
+        data_tests:
+          - not_null
+          - unique
+      - name: BOOKING_ID
+        description: Booking natural key.
+        data_tests:
+          - not_null

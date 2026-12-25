@@ -18,3 +18,11 @@ uv run dbt build --project-dir aws_dbt_snowflake_project --profiles-dir aws_dbt_
 ```
 
 The build runs the bronze and silver models, the gold OBT, the gold dimension snapshots, and the gold fact model in dependency order. The models are organized under `models/bronze`, `models/silver`, and `models/gold`.
+
+To build the fact and its upstream Gold, Silver, and Bronze dependencies, plus the booking snapshot:
+
+```powershell
+uv run dbt build --project-dir aws_dbt_snowflake_project --profiles-dir aws_dbt_snowflake_project --select +fact dim_bookings
+```
+
+The host and listing snapshots use dbt's `check` strategy because the available upstream models expose creation timestamps, not update timestamps. The fact joins only current snapshot rows and stores their dbt-generated `DBT_SCD_ID` values as dimension keys.

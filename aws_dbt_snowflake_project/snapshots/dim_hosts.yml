@@ -1,10 +1,26 @@
 snapshots:
-  - name: dim_hosts
+  - name: host_snapshot_history
+    description: Snapshot history for changes to host descriptive attributes.
     relation: ref('hosts')
     config:
       database: AIRBNB
       schema: gold
       unique_key: HOST_ID
-      strategy: timestamp
-      updated_at: HOST_CREATED_AT
+      strategy: check
+      check_cols:
+        - HOST_NAME
+        - HOST_SINCE
+        - IS_SUPERHOST
+        - RESPONSE_RATE
+        - RESPONSE_RATE_QUALITY
       dbt_valid_to_current: "to_date('9999-12-31')"
+    columns:
+      - name: DBT_SCD_ID
+        description: dbt-generated surrogate identifier for a host snapshot version.
+        data_tests:
+          - not_null
+          - unique
+      - name: HOST_ID
+        description: Host natural key.
+        data_tests:
+          - not_null
