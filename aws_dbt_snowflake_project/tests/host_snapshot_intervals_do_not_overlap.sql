@@ -1,0 +1,16 @@
+WITH intervals AS (
+    SELECT
+        HOST_ID,
+        DBT_SCD_ID,
+        DBT_VALID_FROM,
+        DBT_VALID_TO,
+        LEAD(DBT_VALID_FROM) OVER (
+            PARTITION BY HOST_ID
+            ORDER BY DBT_VALID_FROM, DBT_SCD_ID
+        ) AS NEXT_VALID_FROM
+    FROM {{ ref('host_snapshot_history') }}
+)
+SELECT HOST_ID, DBT_SCD_ID
+FROM intervals
+WHERE DBT_VALID_FROM >= DBT_VALID_TO
+   OR (NEXT_VALID_FROM IS NOT NULL AND DBT_VALID_TO > NEXT_VALID_FROM)

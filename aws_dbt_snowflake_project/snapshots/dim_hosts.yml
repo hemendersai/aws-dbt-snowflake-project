@@ -20,6 +20,16 @@ snapshots:
         data_tests:
           - not_null
           - unique
+      - name: DBT_UPDATED_AT
+        description: Timestamp when dbt observed the checked host attributes.
+      - name: DBT_VALID_FROM
+        description: Start of the snapshot observation interval, not a source effective date.
+        data_tests:
+          - not_null
+      - name: DBT_VALID_TO
+        description: End of the snapshot observation interval; current rows use the configured far-future sentinel.
+        data_tests:
+          - not_null
       - name: HOST_ID
         description: Host natural key.
         data_tests:

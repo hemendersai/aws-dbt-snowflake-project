@@ -26,3 +26,5 @@ uv run dbt build --project-dir aws_dbt_snowflake_project --profiles-dir aws_dbt_
 ```
 
 The host and listing snapshots use dbt's `check` strategy because the available upstream models expose creation timestamps, not update timestamps. The fact joins only current snapshot rows and stores their dbt-generated `DBT_SCD_ID` values as dimension keys.
+
+The snapshot validity timestamps record when dbt observed attribute changes. They are not source effective dates. The current source contains no pre-snapshot dimension versions, and booking dates precede the initial snapshot observation, so the fact cannot be mapped historically as of booking date with the available data. It currently uses the current dimension version; historical point-in-time mapping requires source-provided effective dates or earlier dimension history.
